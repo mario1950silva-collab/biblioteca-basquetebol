@@ -312,15 +312,15 @@ const CATALOGO_INICIAL = [
 
 const config = window.BIBLIOTECA_CONFIG || {};
 const supabaseLigado = Boolean(config.SUPABASE_URL && config.SUPABASE_ANON_KEY);
-let supabase = null;
+let clienteSupabase = null;
 if (supabaseLigado && window.supabase && typeof window.supabase.createClient === "function") {
   try {
-    supabase = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
+    clienteSupabase = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
   } catch (erro) {
     // Sem cliente JS ainda é possível ler publicamente via REST direto
     // (ver carregarViaRest); só a área do administrador fica desativada.
     console.error("Não foi possível criar o cliente Supabase:", erro);
-    supabase = null;
+    clienteSupabase = null;
   }
 }
 /* Pré-visualização local só quando não há configuração. Com config
@@ -480,10 +480,10 @@ async function carregarRecursosUmaVez() {
   }
 
   let erroCliente = null;
-  if (supabase) {
+  if (clienteSupabase) {
     try {
       const { data, error } = await comTimeout(
-        supabase
+        clienteSupabase
           .from("links")
           .select("id,titulo,url,categoria,descricao,created_at")
           .order("created_at", { ascending: false }),
@@ -535,13 +535,13 @@ let promessaSessao = null;
 function atualizarSessao() {
   if (promessaSessao) return promessaSessao;
   promessaSessao = (async () => {
-    if (!supabase) {
+    if (!clienteSupabase) {
       estado.utilizador = null;
       estado.isAdmin = false;
     } else {
       try {
         const { data, error } = await comTimeout(
-          supabase.auth.getSession(),
+          clienteSupabase.auth.getSession(),
           TIMEOUT_SESSAO_MS,
           "A verificação da sessão"
         );
@@ -789,19 +789,19 @@ function abrirDetalhe(slug) {
 /* ---------- Área do administrador ---------- */
 
 function desenharAdmin() {
-  $("admin-preview").hidden = estado.fonte === "links" && Boolean(supabase);
-  $("form-login").hidden = !supabase || Boolean(estado.utilizador);
+  $("admin-preview").hidden = estado.fonte === "links" && Boolean(clienteSupabase);
+  $("form-login").hidden = !clienteSupabase || Boolean(estado.utilizador);
   $("admin-sessao").hidden = !estado.utilizador;
   if (estado.utilizador) $("admin-email").textContent = estado.utilizador.email || "";
   const nota = $("admin-nota-rls");
   if (nota) nota.hidden = !estado.utilizador;
-  $("novo-recurso").disabled = !(supabase && estado.isAdmin && estado.fonte === "links");
-  $("admin-lista").hidden = !(supabase && estado.isAdmin && estado.fonte === "links");
+  $("novo-recurso").disabled = !(clienteSupabase && estado.isAdmin && estado.fonte === "links");
+  $("admin-lista").hidden = !(clienteSupabase && estado.isAdmin && estado.fonte === "links");
   if (!estado.isAdmin) $("form-recurso").hidden = true;
 }
 
 function desenharListaAdmin() {
-  if (!(supabase && estado.isAdmin && estado.fonte === "links")) return;
+  if (!(clienteSupabase && estado.isAdmin && estado.fonte === "links")) return;
   const ordenados = [...estado.recursos].sort((a, b) => a.title.localeCompare(b.title, "pt"));
   $("admin-recursos").innerHTML = ordenados.map((r) => `
     <div class="admin-linha">
@@ -850,7 +850,7 @@ function erroEscrita(error) {
 
 async function guardarRecurso(evento) {
   evento.preventDefault();
-  if (!supabase || !estado.isAdmin || estado.fonte !== "links") return;
+  if (!clienteSupabase || !estado.isAdmin || estado.fonte !== "links") return;
   const id = $("recurso-id").value;
   const dados = {
     titulo: $("recurso-titulo").value.trim(),
@@ -859,8 +859,8 @@ async function guardarRecurso(evento) {
     descricao: $("recurso-descricao").value.trim()
   };
   const pedido = id
-    ? supabase.from("links").update(dados).eq("id", id)
-    : supabase.from("links").insert(dados);
+    ? clienteSupabase.from("links").update(dados).eq("id", id)
+    : clienteSupabase.from("links").insert(dados);
   const { error } = await pedido;
   if (error) {
     mensagemFormulario(erroEscrita(error), "erro");
@@ -874,9 +874,9 @@ async function guardarRecurso(evento) {
 
 async function eliminarRecurso(slug) {
   const r = estado.recursos.find((item) => item.slug === slug);
-  if (!r || !supabase || !estado.isAdmin || estado.fonte !== "links") return;
+  if (!r || !clienteSupabase || !estado.isAdmin || estado.fonte !== "links") return;
   if (!window.confirm(`Eliminar definitivamente «${r.title}» da Biblioteca?`)) return;
-  const { error } = await supabase.from("links").delete().eq("id", r.id);
+  const { error } = await clienteSupabase.from("links").delete().eq("id", r.id);
   if (error) {
     window.alert(erroEscrita(error));
     return;
@@ -982,14 +982,14 @@ function ligarEventos() {
   $("form-login").addEventListener("submit", async (evento) => {
     evento.preventDefault();
     const mensagem = $("login-mensagem");
-    if (!supabase) {
+    if (!clienteSupabase) {
       mensagem.textContent = "O cliente Supabase não está disponível; a gestão está desativada, mas a consulta pública continua a funcionar.";
       mensagem.className = "mensagem erro";
       return;
     }
     mensagem.textContent = "A entrar…";
     mensagem.className = "mensagem";
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await clienteSupabase.auth.signInWithPassword({
       email: $("login-email").value.trim(),
       password: $("login-password").value
     });
@@ -1007,17 +1007,17 @@ function ligarEventos() {
   });
 
   $("botao-sair").addEventListener("click", async () => {
-    if (supabase) await supabase.auth.signOut();
+    if (clienteSupabase) await clienteSupabase.auth.signOut();
     aplicarSessao(null);
   });
 
-  if (supabase) {
+  if (clienteSupabase) {
     /* Só eventos relevantes, usando a sessão entregue pelo callback.
        Nunca chamar getSession()/recarregar() aqui dentro: o evento
        inicial (INITIAL_SESSION) e refreshes de token disparavam
        recarregamentos concorrentes que podiam bloquear a leitura
        pública dos recursos. */
-    supabase.auth.onAuthStateChange((evento, sessao) => {
+    clienteSupabase.auth.onAuthStateChange((evento, sessao) => {
       if (evento === "SIGNED_IN" || evento === "USER_UPDATED") {
         aplicarSessao(sessao);
         if (estado.fonte !== "links") void recarregar();
