@@ -314,9 +314,22 @@ const config = window.BIBLIOTECA_CONFIG || {};
 const supabaseLigado = Boolean(config.SUPABASE_URL && config.SUPABASE_ANON_KEY);
 let supabase = null;
 if (supabaseLigado && window.supabase && typeof window.supabase.createClient === "function") {
-  supabase = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
+  try {
+    supabase = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
+  } catch (erro) {
+    // Sem cliente JS ainda é possível ler publicamente via REST direto
+    // (ver carregarViaRest); só a área do administrador fica desativada.
+    console.error("Não foi possível criar o cliente Supabase:", erro);
+    supabase = null;
+  }
 }
-const modoPreview = !supabase;
+/* Pré-visualização local só quando não há configuração. Com config
+   preenchido, a leitura pública tenta o cliente Supabase e, se ele
+   falhar/demorar/devolver vazio, confirma via REST direto antes de
+   recorrer ao catálogo local. */
+const modoPreview = !supabaseLigado;
+const TIMEOUT_LEITURA_MS = 8000;
+const TIMEOUT_SESSAO_MS = 5000;
 
 const estado = {
   recursos: [],
@@ -389,44 +402,179 @@ function usarCatalogoLocal() {
   estado.recursos = CATALOGO_INICIAL.map((r) => ({ ...r, _origem: "local" }));
 }
 
-async function carregarRecursos() {
+function comTimeout(promessa, ms, descricao) {
+  let temporizador;
+  const limite = new Promise((_, rejeitar) => {
+    temporizador = setTimeout(
+      () => rejeitar(new Error(descricao + " demorou mais de " + Math.round(ms / 1000) + " segundos")),
+      ms
+    );
+  });
+  return Promise.race([Promise.resolve(promessa), limite])
+    .finally(() => clearTimeout(temporizador));
+}
+
+function aplicarLinks(linhas) {
+  mostrarErro("");
+  estado.fonte = "links";
+  estado.recursos = (linhas || []).map(mapearLink);
+}
+
+/* Leitura pública direta via REST, independente do cliente JS e de
+   qualquer sessão. Usa apenas a chave publishable do config.js. */
+async function carregarViaRest() {
+  const base = String(config.SUPABASE_URL).replace(/\/+$/, "");
+  const url = base + "/rest/v1/links?select=id,titulo,url,categoria,descricao,created_at&order=created_at.desc";
+  const controlador = typeof AbortController === "function" ? new AbortController() : null;
+  const temporizador = controlador
+    ? setTimeout(() => controlador.abort(), TIMEOUT_LEITURA_MS)
+    : null;
+  try {
+    const resposta = await fetch(url, {
+      headers: {
+        apikey: config.SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + config.SUPABASE_ANON_KEY,
+        Accept: "application/json"
+      },
+      signal: controlador ? controlador.signal : undefined
+    });
+    if (!resposta.ok) {
+      throw new Error("REST respondeu " + resposta.status + " " + (resposta.statusText || ""));
+    }
+    const dados = await resposta.json();
+    if (!Array.isArray(dados)) throw new Error("REST não devolveu uma lista de recursos");
+    return dados;
+  } finally {
+    if (temporizador) clearTimeout(temporizador);
+  }
+}
+
+let promessaCarregamento = null;
+let recarregarPendente = false;
+
+/* Carregamento público dos recursos. NUNCA depende da sessão/admin:
+   1) cliente Supabase JS (com timeout);
+   2) se falhar, demorar, não existir ou devolver vazio, confirma via
+      REST direto (um vazio do cliente pode esconder registos que a
+      leitura pública anónima vê);
+   3) só se o REST também falhar é que usa o catálogo local, com erro
+      visível. Chamadas concorrentes são coalescidas. */
+function carregarRecursos() {
+  if (promessaCarregamento) {
+    recarregarPendente = true;
+    return promessaCarregamento;
+  }
+  promessaCarregamento = (async () => {
+    do {
+      recarregarPendente = false;
+      await carregarRecursosUmaVez();
+    } while (recarregarPendente);
+  })().finally(() => { promessaCarregamento = null; });
+  return promessaCarregamento;
+}
+
+async function carregarRecursosUmaVez() {
   if (modoPreview) {
     usarCatalogoLocal();
     return;
   }
-  const { data, error } = await supabase
-    .from("links")
-    .select("id,titulo,url,categoria,descricao,created_at")
-    .order("created_at", { ascending: false });
-  if (error) {
-    mostrarErro("Não foi possível carregar os recursos da Biblioteca atual (tabela links: " + error.message + "). A mostrar o catálogo inicial local em pré-visualização.");
+
+  let erroCliente = null;
+  if (supabase) {
+    try {
+      const { data, error } = await comTimeout(
+        supabase
+          .from("links")
+          .select("id,titulo,url,categoria,descricao,created_at")
+          .order("created_at", { ascending: false }),
+        TIMEOUT_LEITURA_MS,
+        "A leitura dos recursos"
+      );
+      if (error) throw error;
+      if (Array.isArray(data) && data.length > 0) {
+        aplicarLinks(data);
+        return;
+      }
+      // Vazio não é prova de biblioteca vazia: confirma via REST abaixo.
+      erroCliente = new Error("o cliente Supabase devolveu 0 recursos");
+    } catch (erro) {
+      erroCliente = erro;
+    }
+  } else {
+    erroCliente = new Error("o cliente Supabase JS não está disponível");
+  }
+
+  try {
+    const linhas = await carregarViaRest();
+    aplicarLinks(linhas);
+  } catch (erroRest) {
+    if (erroCliente && /devolveu 0 recursos/.test(erroCliente.message)) {
+      // O cliente respondeu (vazio) e só a confirmação REST falhou:
+      // mantém o resultado do cliente em vez de esconder a biblioteca
+      // atrás do catálogo local.
+      console.error("Confirmação REST falhou:", erroRest);
+      aplicarLinks([]);
+      return;
+    }
+    mostrarErro(
+      "Não foi possível carregar os recursos da Biblioteca atual (tabela links: " +
+      (erroCliente ? erroCliente.message : "erro desconhecido") +
+      "; leitura direta: " + erroRest.message +
+      "). A mostrar o catálogo inicial local em pré-visualização."
+    );
     usarCatalogoLocal();
-    return;
   }
-  mostrarErro("");
-  estado.fonte = "links";
-  estado.recursos = (data || []).map(mapearLink);
 }
 
-async function atualizarSessao() {
-  estado.utilizador = null;
-  estado.isAdmin = false;
-  if (!modoPreview) {
-    const { data } = await supabase.auth.getSession();
-    estado.utilizador = data && data.session ? data.session.user : null;
-    // A gestão fica disponível a quem iniciar sessão; são as políticas
-    // RLS da tabela `links` que decidem se a escrita é aceite. Se forem
-    // recusadas, a app mostra o erro sem partir a consulta pública
-    // (ver supabase/links-admin-rls.sql).
-    estado.isAdmin = Boolean(estado.utilizador);
-  }
+/* Sessão/admin: independente da leitura pública. Corre em paralelo,
+   com timeout próprio, e nunca bloqueia nem apaga os recursos já
+   apresentados. A gestão fica disponível a quem iniciar sessão; são
+   as políticas RLS da tabela `links` que decidem se a escrita é
+   aceite (ver supabase/links-admin-rls.sql). */
+let promessaSessao = null;
+function atualizarSessao() {
+  if (promessaSessao) return promessaSessao;
+  promessaSessao = (async () => {
+    if (!supabase) {
+      estado.utilizador = null;
+      estado.isAdmin = false;
+    } else {
+      try {
+        const { data, error } = await comTimeout(
+          supabase.auth.getSession(),
+          TIMEOUT_SESSAO_MS,
+          "A verificação da sessão"
+        );
+        if (error) throw error;
+        estado.utilizador = data && data.session ? data.session.user : null;
+        estado.isAdmin = Boolean(estado.utilizador);
+      } catch (erro) {
+        // Sessão lenta/falhada não pode esconder a biblioteca pública.
+        console.error("Não foi possível verificar a sessão:", erro);
+        estado.utilizador = null;
+        estado.isAdmin = false;
+      }
+    }
+    desenharAdmin();
+    desenharListaAdmin();
+  })().finally(() => { promessaSessao = null; });
+  return promessaSessao;
+}
+
+function aplicarSessao(sessao) {
+  estado.utilizador = sessao && sessao.user ? sessao.user : null;
+  estado.isAdmin = Boolean(estado.utilizador);
   desenharAdmin();
+  desenharListaAdmin();
 }
 
+/* Arranque/recarga: recursos primeiro e sem esperar pela sessão;
+   a sessão é verificada em paralelo e só atualiza a área admin. */
 async function recarregar() {
-  await atualizarSessao();
+  const sessao = atualizarSessao();
   await carregarRecursos();
   desenharTudo();
+  void sessao;
 }
 
 /* ---------- Filtros e ordenação ---------- */
@@ -641,19 +789,19 @@ function abrirDetalhe(slug) {
 /* ---------- Área do administrador ---------- */
 
 function desenharAdmin() {
-  $("admin-preview").hidden = estado.fonte === "links" && !modoPreview;
-  $("form-login").hidden = modoPreview || Boolean(estado.utilizador);
+  $("admin-preview").hidden = estado.fonte === "links" && Boolean(supabase);
+  $("form-login").hidden = !supabase || Boolean(estado.utilizador);
   $("admin-sessao").hidden = !estado.utilizador;
   if (estado.utilizador) $("admin-email").textContent = estado.utilizador.email || "";
   const nota = $("admin-nota-rls");
   if (nota) nota.hidden = !estado.utilizador;
-  $("novo-recurso").disabled = !(estado.isAdmin && estado.fonte === "links");
-  $("admin-lista").hidden = !(estado.isAdmin && estado.fonte === "links");
+  $("novo-recurso").disabled = !(supabase && estado.isAdmin && estado.fonte === "links");
+  $("admin-lista").hidden = !(supabase && estado.isAdmin && estado.fonte === "links");
   if (!estado.isAdmin) $("form-recurso").hidden = true;
 }
 
 function desenharListaAdmin() {
-  if (!(estado.isAdmin && estado.fonte === "links")) return;
+  if (!(supabase && estado.isAdmin && estado.fonte === "links")) return;
   const ordenados = [...estado.recursos].sort((a, b) => a.title.localeCompare(b.title, "pt"));
   $("admin-recursos").innerHTML = ordenados.map((r) => `
     <div class="admin-linha">
@@ -702,7 +850,7 @@ function erroEscrita(error) {
 
 async function guardarRecurso(evento) {
   evento.preventDefault();
-  if (!estado.isAdmin || estado.fonte !== "links") return;
+  if (!supabase || !estado.isAdmin || estado.fonte !== "links") return;
   const id = $("recurso-id").value;
   const dados = {
     titulo: $("recurso-titulo").value.trim(),
@@ -726,7 +874,7 @@ async function guardarRecurso(evento) {
 
 async function eliminarRecurso(slug) {
   const r = estado.recursos.find((item) => item.slug === slug);
-  if (!r || !estado.isAdmin || estado.fonte !== "links") return;
+  if (!r || !supabase || !estado.isAdmin || estado.fonte !== "links") return;
   if (!window.confirm(`Eliminar definitivamente «${r.title}» da Biblioteca?`)) return;
   const { error } = await supabase.from("links").delete().eq("id", r.id);
   if (error) {
@@ -817,6 +965,8 @@ function ligarEventos() {
     desenharAdmin();
     desenharListaAdmin();
     $("dialogo-admin").showModal();
+    // Reconfirma a sessão em segundo plano (sem bloquear a biblioteca).
+    void atualizarSessao();
   });
   $("exportar-json").addEventListener("click", exportarJson);
   $("novo-recurso").addEventListener("click", () => abrirFormularioRecurso(null));
@@ -832,9 +982,14 @@ function ligarEventos() {
   $("form-login").addEventListener("submit", async (evento) => {
     evento.preventDefault();
     const mensagem = $("login-mensagem");
+    if (!supabase) {
+      mensagem.textContent = "O cliente Supabase não está disponível; a gestão está desativada, mas a consulta pública continua a funcionar.";
+      mensagem.className = "mensagem erro";
+      return;
+    }
     mensagem.textContent = "A entrar…";
     mensagem.className = "mensagem";
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: $("login-email").value.trim(),
       password: $("login-password").value
     });
@@ -844,16 +999,34 @@ function ligarEventos() {
       return;
     }
     mensagem.textContent = "";
-    await recarregar();
+    // Sessão nova só atualiza a área admin; os recursos públicos já
+    // estão carregados e não são recarregados por causa do login.
+    // (Se a fonte ainda for local, tenta outra vez a leitura pública.)
+    aplicarSessao(data ? data.session : null);
+    if (estado.fonte !== "links") void recarregar();
   });
 
   $("botao-sair").addEventListener("click", async () => {
-    await supabase.auth.signOut();
-    await recarregar();
+    if (supabase) await supabase.auth.signOut();
+    aplicarSessao(null);
   });
 
-  if (!modoPreview) {
-    supabase.auth.onAuthStateChange(() => { recarregar(); });
+  if (supabase) {
+    /* Só eventos relevantes, usando a sessão entregue pelo callback.
+       Nunca chamar getSession()/recarregar() aqui dentro: o evento
+       inicial (INITIAL_SESSION) e refreshes de token disparavam
+       recarregamentos concorrentes que podiam bloquear a leitura
+       pública dos recursos. */
+    supabase.auth.onAuthStateChange((evento, sessao) => {
+      if (evento === "SIGNED_IN" || evento === "USER_UPDATED") {
+        aplicarSessao(sessao);
+        if (estado.fonte !== "links") void recarregar();
+      } else if (evento === "SIGNED_OUT") {
+        aplicarSessao(null);
+      }
+      // INITIAL_SESSION / TOKEN_REFRESHED / restantes: ignorar.
+      // A sessão inicial é verificada em paralelo por atualizarSessao().
+    });
   }
 }
 
