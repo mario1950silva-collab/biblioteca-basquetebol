@@ -417,7 +417,17 @@ function comTimeout(promessa, ms, descricao) {
 function aplicarLinks(linhas) {
   mostrarErro("");
   estado.fonte = "links";
-  estado.recursos = (linhas || []).map(mapearLink);
+  const daTabela = (linhas || []).map(mapearLink);
+  // Recursos do autor já publicados noutras plataformas (artigos,
+  // livro e vídeos) entram também na biblioteca, sem duplicar os que
+  // já estiverem registados na tabela `links`.
+  const urlsExistentes = new Set(daTabela.map((r) => r.url).filter(Boolean));
+  const titulosExistentes = new Set(daTabela.map((r) => normalizar(r.title)));
+  const publicados = CATALOGO_INICIAL
+    .filter((r) => r.status === "published" && r.url)
+    .filter((r) => !urlsExistentes.has(r.url) && !titulosExistentes.has(normalizar(r.title)))
+    .map((r) => ({ ...r, _origem: "catalogo" }));
+  estado.recursos = [...daTabela, ...publicados];
 }
 
 /* Leitura pública direta via REST, independente do cliente JS e de
@@ -802,7 +812,7 @@ function desenharAdmin() {
 
 function desenharListaAdmin() {
   if (!(clienteSupabase && estado.isAdmin && estado.fonte === "links")) return;
-  const ordenados = [...estado.recursos].sort((a, b) => a.title.localeCompare(b.title, "pt"));
+  const ordenados = estado.recursos.filter((r) => r._origem === "links").sort((a, b) => a.title.localeCompare(b.title, "pt"));
   $("admin-recursos").innerHTML = ordenados.map((r) => `
     <div class="admin-linha">
       <p><strong>${escapar(r.title)}</strong>
