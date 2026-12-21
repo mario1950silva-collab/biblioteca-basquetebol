@@ -419,6 +419,25 @@ const CATALOGO_INICIAL = [
           "emoções",
           "agressividade"
       ]
+  }  ,
+  {
+      "slug": "100-minis",
+      "title": "100 Minis — minibasquetebol",
+      "category": "Formação",
+      "area": "Minibasquetebol",
+      "ageGroup": "Minibasquetebol",
+      "theme": "Área técnica e recursos",
+      "description": "Site de referência do minibasquetebol em Portugal, com área técnica para treinadores: documentação, clinics, vídeos, livros, regras e regulamentos. Parte dos conteúdos requer conta 100 Minis.",
+      "url": "https://www.100minis.pt/",
+      "author": "100 Minis",
+      "format": "Site",
+      "status": "published",
+      "featured": true,
+      "tags": [
+          "minibasquetebol",
+          "100 minis",
+          "área técnica"
+      ]
   }
 ];
 
