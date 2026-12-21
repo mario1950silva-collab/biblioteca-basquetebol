@@ -1,0 +1,275 @@
+[
+  {
+    "slug": "o-ensino-ecologico-do-lancamento-na-passada",
+    "title": "O ensino ecológico do lançamento na passada",
+    "category": "Artigos",
+    "area": "Técnica individual",
+    "age_group": "Minibasquetebol e formação",
+    "theme": "Lançamento na passada",
+    "description": "Ensinar o lançamento na passada a partir de uma referência de coordenação estável, progredindo depois para a variabilidade e a adaptação ao jogo, em vez de impor um padrão rígido de apoios.",
+    "url": "https://mriosilva.substack.com/p/o-ensino-ecologico-do-lancamento",
+    "author": "Mário Silva",
+    "format": "Artigo online",
+    "tags": [
+      "ensino ecológico",
+      "lançamento na passada",
+      "coordenação",
+      "zero step"
+    ],
+    "featured": true,
+    "status": "published"
+  },
+  {
+    "slug": "os-dados-nao-treinam-jogadores-os-treinadores-sim",
+    "title": "Os dados não treinam jogadores. Os treinadores, sim!",
+    "category": "Artigos",
+    "area": "Avaliação e testes",
+    "age_group": "Sub-14",
+    "theme": "Avaliação e análise do jogo",
+    "description": "Como transformar o boxscore de um jogo Sub-14 em análise, prioridades de treino e objetivos mensuráveis, sem reduzir o jogador aos números.",
+    "url": "https://mriosilva.substack.com/p/os-dados-nao-treinam-jogadores-os",
+    "author": "Mário Silva",
+    "format": "Artigo online",
+    "tags": [
+      "boxscore",
+      "avaliação",
+      "análise de jogo",
+      "prioridades de treino"
+    ],
+    "featured": true,
+    "status": "published"
+  },
+  {
+    "slug": "formar-no-jogo-livro",
+    "title": "Formar no Jogo — Ideias e práticas para treinadores de basquetebol de formação",
+    "category": "Formação",
+    "area": "Planeamento e metodologia",
+    "age_group": "Treinadores e formadores",
+    "theme": "Formação de treinadores",
+    "description": "Livro sobre formar jogadores e treinadores: o treinador, como se aprende, o jogo no treino, formar treinadores e organizar a formação. A vitória pode ser o objetivo da competição, mas a evolução é o objetivo permanente da formação.",
+    "url": "https://www.amazon.es/-/pt/dp/B0HVCT1PNH/",
+    "author": "Mário Silva",
+    "format": "Livro",
+    "tags": [
+      "formação",
+      "metodologia",
+      "treinadores",
+      "livro"
+    ],
+    "featured": true,
+    "status": "published"
+  },
+  {
+    "slug": "formar-no-jogo-video",
+    "title": "Formar no Jogo — vídeo de apresentação do livro",
+    "category": "Vídeos",
+    "area": "Planeamento e metodologia",
+    "age_group": "Treinadores e formadores",
+    "theme": "Formação de treinadores",
+    "description": "Vídeo curto de apresentação do livro «Formar no Jogo» e da sua ideia central para o basquetebol de formação.",
+    "url": "https://www.instagram.com/reel/DhKcgxapTIN/",
+    "author": "Mário Silva",
+    "format": "Vídeo curto",
+    "tags": [
+      "livro",
+      "formação",
+      "apresentação"
+    ],
+    "featured": false,
+    "status": "published"
+  },
+  {
+    "slug": "os-dados-nao-treinam-jogadores-video",
+    "title": "Os dados não treinam jogadores — vídeo do artigo",
+    "category": "Vídeos",
+    "area": "Avaliação e testes",
+    "age_group": "Sub-14",
+    "theme": "Avaliação e análise do jogo",
+    "description": "Vídeo curto de apresentação do artigo sobre como usar os dados e o boxscore ao serviço do treino Sub-14.",
+    "url": "https://www.instagram.com/reel/DhHmXHVPDVd/",
+    "author": "Mário Silva",
+    "format": "Vídeo curto",
+    "tags": [
+      "boxscore",
+      "avaliação",
+      "Sub-14"
+    ],
+    "featured": false,
+    "status": "published"
+  },
+  {
+    "slug": "documento-treinadores-lancamento-na-passada",
+    "title": "Documento para treinadores — Lançamento na passada",
+    "category": "Exercícios",
+    "area": "Técnica individual",
+    "age_group": "Minibasquetebol e formação",
+    "theme": "Lançamento na passada",
+    "description": "Documento de apoio ao treinador para ensinar o lançamento na passada com progressão, variabilidade e ligação ao jogo. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Documento PDF",
+    "tags": [
+      "lançamento na passada",
+      "progressão",
+      "ensino ecológico"
+    ],
+    "featured": false,
+    "status": "draft"
+  },
+  {
+    "slug": "documento-treinadores-lancamento-exterior",
+    "title": "Documento para treinadores — Lançamento exterior",
+    "category": "Exercícios",
+    "area": "Técnica individual",
+    "age_group": "Formação",
+    "theme": "Lançamento exterior",
+    "description": "Documento de apoio ao treinador sobre o ensino do lançamento exterior, com progressão prática e exercícios para o pavilhão. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Documento PDF",
+    "tags": [
+      "lançamento exterior",
+      "tiro",
+      "progressão"
+    ],
+    "featured": false,
+    "status": "draft"
+  },
+  {
+    "slug": "dossier-avaliacao-u14-sub12-curso-grau-1",
+    "title": "Dossier de avaliação U14 e Sub-12 — Curso de Treinadores Grau 1",
+    "category": "Formação",
+    "area": "Avaliação e testes",
+    "age_group": "Sub-14 e Sub-12",
+    "theme": "Avaliação e análise do jogo",
+    "description": "Dossier de formação com o método de avaliação U14 a partir do boxscore e a versão simplificada para o minibasquetebol Sub-12. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Documento PDF",
+    "tags": [
+      "avaliação",
+      "boxscore",
+      "curso de treinadores",
+      "minibasquetebol"
+    ],
+    "featured": false,
+    "status": "draft"
+  },
+  {
+    "slug": "ficha-avaliacao-sub12-minibasquetebol",
+    "title": "Ficha de avaliação Sub-12 — Minibasquetebol",
+    "category": "Formação",
+    "area": "Minibasquetebol",
+    "age_group": "Sub-12",
+    "theme": "Avaliação e análise do jogo",
+    "description": "Ficha simples de observação e avaliação no minibasquetebol, sem rankings nem estatísticas individuais, centrada em sinais coletivos e numa prioridade de treino. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Documento PDF",
+    "tags": [
+      "minibasquetebol",
+      "avaliação",
+      "observação"
+    ],
+    "featured": false,
+    "status": "draft"
+  },
+  {
+    "slug": "rotina-pos-jogo-treinador-minibasquetebol",
+    "title": "Rotina Pós-Jogo do Treinador de Minibasquetebol",
+    "category": "Formação",
+    "area": "Minibasquetebol",
+    "age_group": "Sub-12",
+    "theme": "Rotina do treinador",
+    "description": "Do apito final ao primeiro treino do microciclo: registo, análise, caderno do treinador e preparação da semana. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Documento PDF",
+    "tags": [
+      "minibasquetebol",
+      "rotina",
+      "microciclo",
+      "reflexão"
+    ],
+    "featured": false,
+    "status": "draft"
+  },
+  {
+    "slug": "formato-campeonato-sub13",
+    "title": "Campeonato Sub-13 — proposta de formato",
+    "category": "Formação",
+    "area": "Regulamentos e documentação",
+    "age_group": "Sub-13",
+    "theme": "Organização de competições",
+    "description": "Proposta de formato de campeonato sub-13 como ponte entre o minibasquetebol e o sub-14, com grupos equilibrados e classificação de todos os lugares. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Documento PDF",
+    "tags": [
+      "sub-13",
+      "competição",
+      "formato"
+    ],
+    "featured": false,
+    "status": "draft"
+  },
+  {
+    "slug": "regulamento-campeonato-sub13",
+    "title": "Regulamento do Campeonato Sub-13 — proposta",
+    "category": "Formação",
+    "area": "Regulamentos e documentação",
+    "age_group": "Sub-13",
+    "theme": "Organização de competições",
+    "description": "Proposta articulada de regulamento do campeonato sub-13, com regras de jogo, rotação obrigatória e defesa individual. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Documento PDF",
+    "tags": [
+      "sub-13",
+      "regulamento",
+      "competição"
+    ],
+    "featured": false,
+    "status": "draft"
+  },
+  {
+    "slug": "jornada-mensal-skills-sub13",
+    "title": "Jornada Mensal de Skills Sub-13",
+    "category": "Exercícios",
+    "area": "Técnica individual",
+    "age_group": "Sub-13",
+    "theme": "Skills Challenge",
+    "description": "Competição mensal de skills em estafeta, uma vez por mês e sem fase de preparação, adaptada ao escalão sub-13. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Documento e registo",
+    "tags": [
+      "skills",
+      "sub-13",
+      "estafeta",
+      "jornada mensal"
+    ],
+    "featured": false,
+    "status": "draft"
+  },
+  {
+    "slug": "mais-jogo-menos-cones-filme",
+    "title": "Mais Jogo, Menos Cones — filme",
+    "category": "Vídeos",
+    "area": "Planeamento e metodologia",
+    "age_group": "Minibasquetebol e formação",
+    "theme": "Metodologia de treino",
+    "description": "Filme sobre treinar mais através do jogo e de contextos com oposição, em vez de exercícios fechados entre cones. Link público ainda por ligar.",
+    "url": null,
+    "author": "Mário Silva",
+    "format": "Vídeo",
+    "tags": [
+      "metodologia",
+      "jogo",
+      "treino",
+      "ensino ecológico"
+    ],
+    "featured": false,
+    "status": "draft"
+  }
+]

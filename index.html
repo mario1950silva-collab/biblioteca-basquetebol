@@ -1,257 +1,192 @@
-
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Biblioteca de Basquetebol</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --navy:#13243a;
-      --blue:#1769aa;
-      --bg:#f5f7fa;
-      --line:#e5e9ef;
-      --muted:#667085;
-    }
-    * { box-sizing:border-box; }
-    body {
-      margin:0;
-      font-family:Arial,Helvetica,sans-serif;
-      background:var(--bg);
-      color:#182230;
-    }
-    header {
-      background:var(--navy);
-      color:white;
-      padding:34px 20px;
-    }
-    .wrap { max-width:1100px; margin:auto; }
-    .eyebrow {
-      text-transform:uppercase;
-      letter-spacing:2px;
-      font-size:12px;
-    }
-    h1 { font-size:36px; margin:12px 0; }
-    header p { color:#d5dfeb; line-height:1.5; }
-    main {
-      max-width:1100px;
-      margin:30px auto;
-      padding:0 18px;
-    }
-    .toolbar {
-      display:grid;
-      grid-template-columns:1fr 260px;
-      gap:12px;
-      margin-bottom:18px;
-    }
-    input,select {
-      width:100%;
-      padding:14px;
-      border:1px solid #d5dbe4;
-      border-radius:10px;
-      background:white;
-      font-size:15px;
-    }
-    .status { color:var(--muted); margin:16px 0; }
-    .grid {
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
-      gap:15px;
-    }
-    .card {
-      background:white;
-      border:1px solid var(--line);
-      border-radius:13px;
-      padding:20px;
-      min-height:170px;
-      display:flex;
-      flex-direction:column;
-    }
-    .category {
-      color:var(--blue);
-      font-size:12px;
-      font-weight:bold;
-      text-transform:uppercase;
-    }
-    .card h2 { font-size:18px; }
-    .card p { color:#596579; line-height:1.5; font-size:14px; }
-    .card a {
-      margin-top:auto;
-      color:var(--blue);
-      font-weight:bold;
-      text-decoration:none;
-    }
-    .empty {
-      background:white;
-      padding:30px;
-      border-radius:12px;
-      text-align:center;
-      color:var(--muted);
-      grid-column:1/-1;
-    }
-    footer {
-      text-align:center;
-      color:#7b8493;
-      padding:25px;
-    }
-    @media(max-width:620px) {
-      .toolbar { grid-template-columns:1fr; }
-      h1 { font-size:28px; }
-    }
-  </style>
+  <title>Recursos para Treinadores – Biblioteca de Basquetebol</title>
+  <meta name="description" content="Vídeos, artigos, exercícios e recursos de formação para treinadores, formadores e estudantes de basquetebol. Aprender. Ensinar. Evoluir.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e86a17'/%3E%3Cpath d='M4 50h92M50 4v92M18 18c18 18 18 46 0 64M82 18c-18 18-18 46 0 64' stroke='%2316233f' stroke-width='5' fill='none'/%3E%3C/svg%3E">
 </head>
 <body>
+  <header class="topo">
+    <div class="contentor topo-interior">
+      <a class="marca" href="#inicio" aria-label="Recursos para Treinadores – Biblioteca de Basquetebol">
+        <span class="marca-bola" aria-hidden="true"></span>
+        <span>
+          <strong>Recursos para Treinadores</strong>
+          <small>Biblioteca de Basquetebol</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="#categorias">Categorias</a>
+        <a href="#areas">Áreas</a>
+        <a href="#biblioteca">Biblioteca</a>
+        <button type="button" class="botao botao-claro" id="abrir-admin">Área do administrador</button>
+      </nav>
+    </div>
+  </header>
 
-<header>
-  <div class="wrap">
-    <div class="eyebrow">Recursos para treinadores</div>
-    <h1>Biblioteca de Basquetebol</h1>
-    <p>Vídeos, artigos, exercícios e recursos para aprender e ensinar basquetebol.</p>
-  </div>
-</header>
+  <main id="inicio">
+    <section class="hero">
+      <div class="contentor">
+        <p class="hero-etiqueta">Para treinadores, formadores e estudantes de basquetebol</p>
+        <h1>Recursos para Treinadores<br><span>Biblioteca de Basquetebol</span></h1>
+        <p class="lema">Aprender. Ensinar. Evoluir.</p>
+        <p class="hero-texto">Vídeos, artigos, exercícios e recursos de formação para aprender e ensinar basquetebol, organizados por categoria e área, a partir dos recursos da Biblioteca atual.</p>
 
-<main>
-  <div class="toolbar">
-    <input id="search" type="search"
-      placeholder="Pesquisar recursos...">
-    <select id="category">
-      <option value="">Todas as categorias</option>
-    </select>
-  </div>
+        <form class="pesquisa" id="form-pesquisa" role="search">
+          <label class="sr-only" for="pesquisa">Pesquisar recursos</label>
+          <input id="pesquisa" type="search" placeholder="Pesquisar vídeos, artigos, exercícios…" autocomplete="off">
+          <button type="submit" class="botao botao-primario">Pesquisar</button>
+        </form>
 
-  <div id="status" class="status">A carregar recursos...</div>
-  <section id="results" class="grid"></section>
-</main>
+        <div class="contadores" aria-live="polite">
+          <div><strong id="contador-total">0</strong><span>recursos</span></div>
+          <div><strong id="contador-videos">0</strong><span>vídeos</span></div>
+          <div><strong id="contador-artigos">0</strong><span>artigos</span></div>
+          <div><strong id="contador-exercicios">0</strong><span>exercícios</span></div>
+          <div><strong id="contador-formacao">0</strong><span>formação</span></div>
+        </div>
+      </div>
+    </section>
 
-<footer>Biblioteca de Basquetebol</footer>
+    <div class="contentor">
+      <p class="aviso aviso-preview" id="aviso-preview" hidden>
+        <strong>Modo de pré-visualização:</strong> não foi possível ler os recursos da Biblioteca atual (tabela <code>links</code> do Supabase), por isso a biblioteca mostra o catálogo inicial local. Os recursos guardados no Supabase não foram alterados.
+      </p>
+      <p class="aviso aviso-erro" id="aviso-erro" hidden role="alert"></p>
+    </div>
 
-<script>
-const SUPABASE_URL =
-  "https://wrgzkigbhqxgxwwyjwex.supabase.co";
+    <section class="seccao contentor" id="categorias" aria-labelledby="titulo-categorias">
+      <h2 id="titulo-categorias">Categorias</h2>
+      <div class="grelha-categorias" id="grelha-categorias"></div>
+    </section>
 
-const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_Ne7czWmW3_bXIawxblbT2g_6jGxgwPX";
+    <section class="seccao contentor" id="areas" aria-labelledby="titulo-areas">
+      <h2 id="titulo-areas">Áreas</h2>
+      <div class="areas" id="lista-areas"></div>
+    </section>
 
-const db = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+    <section class="seccao contentor" id="biblioteca" aria-labelledby="titulo-biblioteca">
+      <div class="biblioteca-cabecalho">
+        <h2 id="titulo-biblioteca">Biblioteca</h2>
+        <p id="resultado-contagem" aria-live="polite"></p>
+      </div>
 
-const resultsEl = document.getElementById("results");
-const statusEl = document.getElementById("status");
-const searchEl = document.getElementById("search");
-const categoryEl = document.getElementById("category");
+      <form class="filtros" id="filtros" aria-label="Filtros da biblioteca">
+        <label>
+          Categoria
+          <select id="filtro-categoria"><option value="">Todas</option></select>
+        </label>
+        <label>
+          Área
+          <select id="filtro-area"><option value="">Todas</option></select>
+        </label>
+        <label>
+          Escalão
+          <select id="filtro-escalao"><option value="">Todos</option></select>
+        </label>
+        <label>
+          Tema
+          <select id="filtro-tema"><option value="">Todos</option></select>
+        </label>
+        <label>
+          Ordenar por
+          <select id="ordenacao">
+            <option value="recentes" selected>Mais recentes</option>
+            <option value="destaques">Destaques primeiro</option>
+            <option value="titulo">Título (A–Z)</option>
+          </select>
+        </label>
+        <button type="button" class="botao botao-secundario" id="limpar-filtros">Limpar filtros</button>
+      </form>
+      <p class="admin-intro" id="nota-escalao-tema" hidden>Escalão e tema ainda não existem na ficha atual dos recursos (tabela <code>links</code>), por isso estes filtros estão desativados — a acrescentar na ficha numa evolução futura.</p>
 
-let allLinks = [];
+      <div class="grelha-recursos" id="grelha-recursos"></div>
 
-function makeCard(item) {
-  const card = document.createElement("article");
-  card.className = "card";
+      <div class="estado-vazio" id="estado-vazio" hidden>
+        <h3>Nenhum recurso encontrado</h3>
+        <p>Experimenta outra palavra de pesquisa ou limpa os filtros para veres toda a biblioteca.</p>
+        <button type="button" class="botao botao-primario" id="estado-vazio-limpar">Limpar pesquisa e filtros</button>
+      </div>
+    </section>
 
-  const category = document.createElement("div");
-  category.className = "category";
-  category.textContent = item.categoria || "Sem categoria";
+    <section class="seccao contentor sobre" aria-labelledby="titulo-sobre">
+      <h2 id="titulo-sobre">Sobre esta biblioteca</h2>
+      <p>Uma plataforma de conhecimento de consulta livre, atualizada pelo administrador, para apoiar quem treina, forma treinadores ou estuda o jogo — do minibasquetebol à formação de treinadores.</p>
+    </section>
+  </main>
 
-  const title = document.createElement("h2");
-  title.textContent = item.titulo || "Recurso sem título";
+  <footer class="rodape">
+    <div class="contentor rodape-interior">
+      <p><strong>Recursos para Treinadores – Biblioteca de Basquetebol</strong><br>Aprender. Ensinar. Evoluir.</p>
+      <p>Os conteúdos de terceiros mantêm os direitos dos respetivos autores e fontes.</p>
+    </div>
+  </footer>
 
-  card.append(category, title);
+  <dialog id="dialogo-detalhes" class="dialogo" aria-labelledby="detalhe-titulo">
+    <button type="button" class="dialogo-fechar" data-fechar aria-label="Fechar ficha">×</button>
+    <div id="detalhe-conteudo"></div>
+  </dialog>
 
-  if (item.descricao) {
-    const description = document.createElement("p");
-    description.textContent = item.descricao;
-    card.append(description);
-  }
+  <dialog id="dialogo-admin" class="dialogo dialogo-largo" aria-labelledby="admin-titulo">
+    <button type="button" class="dialogo-fechar" data-fechar aria-label="Fechar área do administrador">×</button>
+    <h2 id="admin-titulo">Área do administrador</h2>
+    <p class="admin-intro">A consulta da biblioteca é livre. Adicionar, editar e eliminar recursos (tabela <code>links</code> da Biblioteca atual) é reservado ao administrador autenticado.</p>
 
-  const link = document.createElement("a");
-  link.href = item.url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "Abrir recurso ↗";
+    <p class="aviso aviso-preview" id="admin-preview" hidden>
+      Modo de pré-visualização: a biblioteca não está a ler a tabela <code>links</code> do Supabase, por isso a gestão de recursos está desativada. Podes exportar o catálogo inicial em JSON.
+    </p>
 
-  card.append(link);
-  return card;
-}
+    <form id="form-login" class="formulario" hidden>
+      <h3>Iniciar sessão</h3>
+      <label>Email <input type="email" id="login-email" autocomplete="username" required></label>
+      <label>Palavra-passe <input type="password" id="login-password" autocomplete="current-password" required></label>
+      <button type="submit" class="botao botao-primario">Entrar</button>
+      <p class="mensagem" id="login-mensagem" aria-live="polite"></p>
+    </form>
 
-function render() {
-  const term = searchEl.value.trim().toLowerCase();
-  const category = categoryEl.value;
+    <div id="admin-sessao" hidden>
+      <p class="admin-utilizador">Sessão iniciada como <strong id="admin-email"></strong>
+        <button type="button" class="botao botao-secundario" id="botao-sair">Sair</button>
+      </p>
+      <p class="admin-intro" id="admin-nota-rls" hidden>As alterações são guardadas na tabela <code>links</code>. Se o Supabase recusar a escrita por permissões (RLS), a app mostra o erro e a consulta pública continua a funcionar; nesse caso corre <code>supabase/links-admin-rls.sql</code> no SQL Editor (ver README).</p>
+    </div>
 
-  const filtered = allLinks.filter(item => {
-    const text = [
-      item.titulo,
-      item.descricao,
-      item.categoria
-    ].filter(Boolean).join(" ").toLowerCase();
+    <div class="admin-acoes">
+      <button type="button" class="botao botao-secundario" id="exportar-json">Exportar catálogo (JSON)</button>
+      <button type="button" class="botao botao-primario" id="novo-recurso" disabled>Adicionar recurso</button>
+    </div>
 
-    return (!term || text.includes(term)) &&
-      (!category || item.categoria === category);
-  });
+    <form id="form-recurso" class="formulario" hidden>
+      <h3 id="form-recurso-titulo">Adicionar recurso</h3>
+      <input type="hidden" id="recurso-id">
+      <div class="formulario-grelha">
+        <label>Título * <input id="recurso-titulo" required></label>
+        <label>Link (vídeo, artigo ou documento) * <input id="recurso-url" type="url" required placeholder="https://…"></label>
+        <label>Categoria <input id="recurso-categoria" list="lista-categorias" placeholder="ex.: Vídeos, Artigos, Minibasquetebol…">
+          <datalist id="lista-categorias"></datalist>
+        </label>
+      </div>
+      <label>Breve descrição <textarea id="recurso-descricao" rows="4"></textarea></label>
+      <p class="admin-intro">São os campos atuais da Biblioteca (tabela <code>links</code>): título, link, categoria e descrição. Escalão, tema e autor/fonte são a acrescentar na ficha numa evolução futura.</p>
+      <div class="admin-acoes">
+        <button type="submit" class="botao botao-primario">Guardar recurso</button>
+        <button type="button" class="botao botao-secundario" id="cancelar-recurso">Cancelar</button>
+      </div>
+      <p class="mensagem" id="recurso-mensagem" aria-live="polite"></p>
+    </form>
 
-  resultsEl.replaceChildren();
+    <div id="admin-lista" hidden>
+      <h3>Gerir recursos</h3>
+      <p class="admin-intro">Recursos atuais da tabela <code>links</code>, por ordem alfabética. Eliminar é definitivo — exporta o JSON antes, como cópia de segurança.</p>
+      <div id="admin-recursos"></div>
+    </div>
+  </dialog>
 
-  if (!filtered.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = allLinks.length
-      ? "Não foram encontrados recursos."
-      : "Ainda não existem recursos publicados.";
-
-    resultsEl.append(empty);
-  } else {
-    filtered.forEach(item => {
-      resultsEl.append(makeCard(item));
-    });
-  }
-
-  statusEl.textContent =
-    filtered.length + " recurso(s) encontrado(s)";
-}
-
-async function loadLinks() {
-  statusEl.textContent = "A carregar recursos...";
-
-  const { data, error } = await db
-    .from("links")
-    .select("id, titulo, url, categoria, descricao, created_at")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error(error);
-    statusEl.textContent = "Erro ao ligar ao Supabase.";
-
-    const help = document.createElement("div");
-    help.className = "empty";
-    help.textContent = "Detalhe: " + error.message;
-    resultsEl.replaceChildren(help);
-    return;
-  }
-
-  allLinks = (data || []).filter(item =>
-    item.url && /^https?:\/\//i.test(item.url)
-  );
-
-  const categories = [
-    ...new Set(allLinks.map(item => item.categoria).filter(Boolean))
-  ].sort((a,b) => a.localeCompare(b, "pt-PT"));
-
-  categoryEl.replaceChildren(
-    new Option("Todas as categorias", "")
-  );
-
-  categories.forEach(value => {
-    categoryEl.add(new Option(value, value));
-  });
-
-  render();
-}
-
-searchEl.addEventListener("input", render);
-categoryEl.addEventListener("change", render);
-
-loadLinks();
-</script>
-
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

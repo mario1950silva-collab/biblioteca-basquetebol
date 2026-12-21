@@ -1,0 +1,22 @@
+# Ficheiros do sistema operativo e do editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Registos e ficheiros temporários
+*.log
+*.tmp
+*~
+
+# Cópias de segurança locais do catálogo (guardar fora do repositório)
+catalogo-biblioteca-basquetebol*.json
+backups/
+
+# ATENÇÃO: config.js vai para o repositório de propósito, porque o site
+# publicado no GitHub Pages precisa dele. Só lá pode estar a chave
+# anon/publishable do Supabase — NUNCA a chave service_role, palavras-passe
+# ou outros segredos. Se algum dia criares um ficheiro com segredos,
+# acrescenta o nome dele aqui antes de o enviares.
+.env
+.env.*
