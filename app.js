@@ -322,6 +322,103 @@ const CATALOGO_INICIAL = [
     status: "published",
     featured: false,
     tags: ["blog", "formação de treinadores", "formar no jogo"]
+  }  ,
+  {
+      "slug": "bater-contra-a-parede",
+      "title": "Bater contra a parede — a defesa do «Muro»",
+      "category": "Exercícios",
+      "area": "Tática individual e coletiva",
+      "ageGroup": "Todos",
+      "theme": "Defesa 1x1",
+      "description": "A defesa do «Muro»: impedir o atacante de ultrapassar o defensor no drible, com postura baixa, joelhos fletidos, peso na ponta dos pés e deslocamentos laterais rápidos.",
+      "url": null,
+      "author": "Mário Silva",
+      "format": "Documento",
+      "status": "draft",
+      "featured": false,
+      "tags": [
+          "defesa",
+          "1x1",
+          "muro",
+          "drible"
+      ]
+  }  ,
+  {
+      "slug": "1x1-dinamico-robez",
+      "title": "1x1 Dinâmico",
+      "category": "Exercícios",
+      "area": "Técnica individual",
+      "ageGroup": "Minibasquetebol",
+      "theme": "1x1 e tomada de decisão",
+      "description": "Jogo de 1x1 dinâmico que ativa a tomada de decisão imediata ao receber a bola com espaço para lançar ou driblar para marcar.",
+      "url": "https://drive.google.com/file/d/1_dSlqX2LPzYGD-fVKUssFiQy1d8EYZbZ/view?usp=drive_link",
+      "author": "Robez",
+      "format": "PDF",
+      "status": "published",
+      "featured": false,
+      "tags": [
+          "1x1",
+          "tomada de decisão",
+          "minibasquetebol"
+      ]
+  }  ,
+  {
+      "slug": "guia-do-lancamento-robez",
+      "title": "Guia do lançamento",
+      "category": "Exercícios",
+      "area": "Técnica individual",
+      "ageGroup": "Minibasquetebol",
+      "theme": "Lançamento",
+      "description": "Pequeno guia de primeiros socorros do lançamento, nascido de quatro anos de observação e trabalho diário com a geração de 2012 do Celta Baloncesto Feminino, do benjamim ao alevim.",
+      "url": null,
+      "author": "Robez",
+      "format": "Documento",
+      "status": "draft",
+      "featured": false,
+      "tags": [
+          "lançamento",
+          "minibasquetebol",
+          "guia"
+      ]
+  }  ,
+  {
+      "slug": "ganhar-espacos-sub10-robez",
+      "title": "Ganhar espaços nos Sub-10",
+      "category": "Exercícios",
+      "area": "Minibasquetebol",
+      "ageGroup": "Sub-10",
+      "theme": "Conceito espacial",
+      "description": "Ideias iniciais para introduzir nos jovens do minibasquetebol o conceito espacial: ensinar a jogar basquetebol ganhando espaços.",
+      "url": null,
+      "author": "Robez",
+      "format": "Documento",
+      "status": "draft",
+      "featured": false,
+      "tags": [
+          "espaço",
+          "sub-10",
+          "minibasquetebol"
+      ]
+  }  ,
+  {
+      "slug": "a-bola-e-nossa",
+      "title": "A bola é nossa",
+      "category": "Artigos",
+      "area": "Minibasquetebol",
+      "ageGroup": "Minibasquetebol",
+      "theme": "Defesa e educação emocional",
+      "description": "O minibasquetebol como educação emocional e comportamental: empatia, resiliência, trabalho em equipa e «agressividade» defensiva — a bola é nossa.",
+      "url": "https://ideiasparaobasquetebol.blogspot.com/2024/09/a-bola-e-nossa-por-mario-silva.html",
+      "author": "Mário Silva",
+      "format": "Artigo",
+      "status": "published",
+      "featured": false,
+      "tags": [
+          "minibasquetebol",
+          "defesa",
+          "emoções",
+          "agressividade"
+      ]
   }
 ];
 
