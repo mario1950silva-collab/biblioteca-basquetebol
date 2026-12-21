@@ -389,10 +389,10 @@ const CATALOGO_INICIAL = [
       "ageGroup": "Sub-10",
       "theme": "Conceito espacial",
       "description": "Ideias iniciais para introduzir nos jovens do minibasquetebol o conceito espacial: ensinar a jogar basquetebol ganhando espaços.",
-      "url": null,
+      "url": "https://2sesenta.com/wp-content/uploads/2024/11/spacing-premini-robez.pdf",
       "author": "Robez",
-      "format": "Documento",
-      "status": "draft",
+      "format": "PDF",
+      "status": "published",
       "featured": false,
       "tags": [
           "espaço",
