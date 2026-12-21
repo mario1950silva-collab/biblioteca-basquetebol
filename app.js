@@ -307,6 +307,21 @@ const CATALOGO_INICIAL = [
     ],
     "featured": false,
     "status": "draft"
+  }  ,
+  {
+    slug: "coach-mario-silva-blog",
+    title: "Coach Mário Silva — blog",
+    category: "Formação",
+    area: "Planeamento e metodologia",
+    ageGroup: "Todos",
+    theme: "Formação de treinadores",
+    description: "Blog de Mário Silva sobre ensinar a jogar: formar jogadores que pensam, decidem e compreendem o jogo, e a reflexão que deu origem ao livro «Formar no Jogo».",
+    url: "https://coachmariosilva.blogspot.pt/",
+    author: "Mário Silva",
+    format: "Blog",
+    status: "published",
+    featured: false,
+    tags: ["blog", "formação de treinadores", "formar no jogo"]
   }
 ];
 
